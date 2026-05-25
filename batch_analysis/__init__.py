@@ -1,0 +1,1 @@
+from .principal_component_regression_analysis import BatchAnalysis

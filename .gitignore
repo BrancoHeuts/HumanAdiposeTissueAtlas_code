@@ -1,0 +1,33 @@
+# Python virtual environments
+scPoli_env/
+*_env/
+venv/
+.venv/
+
+# Compiled Python / C
+__pycache__/
+*.pyc
+*.pyo
+*.so
+*.h
+*.hpp
+*.pyx
+
+# Large data / model files
+*.h5ad
+*.h5
+*.loom
+*.zarr
+*.gz
+*.zip
+*.mat
+
+# Package build artifacts
+*.egg-info/
+dist/
+build/
+*.dist-info/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+manuscript_figures/
