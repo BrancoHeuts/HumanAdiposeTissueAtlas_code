@@ -1,4 +1,4 @@
-# Human Adipose Tissue Atlas — Analysis Scripts
+# Human Adipose Tissue Atlas v1.0
 
 Analysis pipeline for the **Human Adipose Tissue Atlas v1.0**, a comprehensive single-nucleus transcriptomic atlas of human white adipose tissue (WAT) integrating data from **22 studies**, **384 donors**, **411 samples**, and **1,037,815 nuclei** across three depots:
 
@@ -55,7 +55,6 @@ Runs across all studies simultaneously.
     Rscript preprocessing/03_doublet_scoring.R
     ```
 - HCA **Tier 1 metadata** attachment (`TierOnedata` — reads per-study Excel files)
-- Log-normalisation, Seurat v3 HVG selection, PCA
 
 ---
 
@@ -80,7 +79,7 @@ Runs across all studies simultaneously.
 
 ### Stage 5 — Full atlas integration (STACAS)
 
-Integration itself runs as standalone R scripts — not inside a notebook — because it operates on-disk across large batches.
+Integration itself runs as standalone R scripts, not inside a notebook, because it operates on-disk across large batches.
 
 ```bash
 # Split atlas into per-batch h5ad files
@@ -128,8 +127,6 @@ data/{StudyID}/h5ad_decontX/
                           └─▶ results/batch_analysis/{StudyID}/    PCR + PCA figures
                                 └─▶ results/integration/datasets/core_atlas/  integrated atlas
 ```
-
-All intermediate paths live under `/work/Branco/HCA_Adipose/`.
 
 ---
 
@@ -217,10 +214,16 @@ Lockfiles with exact package versions are in [`envs/`](envs/README.md).
 | `STACAS` | Atlas integration |
 | `Seurat` | Post-integration UMAP generation |
 
-To restore any environment:
+To restore any R environment:
 ```r
 install.packages("renv")
 renv::restore(project = "envs/<env-name>")
+```
+
+**Python (conda)** — one environment for integration benchmarking (`scPoli_env`):
+```bash
+conda env create -f envs/scPoli_env/environment.yml
+conda activate scPoli_env
 ```
 
 ---

@@ -1,6 +1,8 @@
-# Python virtual environments
+# Python virtual environments (exclude full env dirs, but allow lockfiles in envs/)
 scPoli_env/
 *_env/
+!envs/*_env/
+!envs/*_env/**
 venv/
 .venv/
 

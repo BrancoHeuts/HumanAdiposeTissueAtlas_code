@@ -1,6 +1,8 @@
-# R Environments
+# Environments
 
-Each subdirectory corresponds to one isolated R environment managed by [renv](https://rstudio.github.io/renv/).
+## R environments
+
+Each R subdirectory corresponds to one isolated environment managed by [renv](https://rstudio.github.io/renv/).
 The `renv.lock` file pins every package and its version exactly as used in the pipeline.
 
 | Environment | Used for | Key packages |
@@ -11,9 +13,15 @@ The `renv.lock` file pins every package and its version exactly as used in the p
 | `STACAS` | Atlas integration (`integration/STACAS_integration_ondisk.R`) | STACAS, Seurat |
 | `Seurat` | Post-integration UMAP generation | Seurat |
 
+## Python environment
+
+| Environment | Used for | Key packages |
+|---|---|---|
+| `scPoli_env` | Integration benchmarking (`notebooks/05_integration_benchmarks.ipynb`) | scarches 0.6.1, scvi-tools 1.3.3, jax 0.6.2, torch 2.8.0, scanpy 1.11.4 |
+
 ---
 
-## Restoring an environment
+## Restoring an R environment
 
 1. Install R (version listed in `renv.lock` under `"R": { "Version": ... }`)
 2. Clone this repository
@@ -25,6 +33,15 @@ renv::restore(project = "envs/<env-name>")
 ```
 
 This reinstalls all packages at the exact versions recorded in the lockfile.
+
+---
+
+## Restoring the Python (conda) environment
+
+```bash
+conda env create -f envs/scPoli_env/environment.yml
+conda activate scPoli_env
+```
 
 ---
 
