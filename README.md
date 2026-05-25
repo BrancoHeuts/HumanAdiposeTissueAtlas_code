@@ -1,6 +1,6 @@
 # Human Adipose Tissue Atlas — Analysis Scripts
 
-Analysis pipeline for the **Human Adipose Tissue Atlas v1.0**, a comprehensive single-nucleus transcriptomic atlas of human white adipose tissue (WAT) integrating data from **22 studies**, **384 donors**, **411 samples**, and **>1 million cells** across three depots:
+Analysis pipeline for the **Human Adipose Tissue Atlas v1.0**, a comprehensive single-nucleus transcriptomic atlas of human white adipose tissue (WAT) integrating data from **22 studies**, **384 donors**, **411 samples**, and **1,037,815 nuclei** across three depots:
 
 | Abbreviation | Depot |
 |---|---|
@@ -21,7 +21,7 @@ Analysis pipeline for the **Human Adipose Tissue Atlas v1.0**, a comprehensive s
 ├── metadata/               # HCA Tier 1 metadata handler
 ├── utils/                  # Hash-based reproducibility utilities
 ├── visualization/          # Plotting helpers for QC, batch analysis, and integration
-└── notebooks/              # Main pipeline notebooks (run in order 01 → 13)
+└── notebooks/              # Main pipeline notebooks
 ```
 
 ---
@@ -36,7 +36,7 @@ One notebook (or R script) per study converts raw CellRanger output into a stand
 
 > Run the per-study R scripts before proceeding:
 > ```bash
-> Rscript preprocessing/01_empty_droplets.R
+> Rscript preprocessing/01_empty_droplets.R (Sun_2020 only)
 > Rscript preprocessing/02_decontX.R
 > ```
 
@@ -73,7 +73,7 @@ Runs across all studies simultaneously.
 | Notebook | What it does |
 |---|---|
 | `04_integration_prep.ipynb` | Ambient RNA profiling; selects low-contamination reference batches for STACAS |
-| `05_integration_benchmarks.ipynb` | Runs alternative integration methods (scVI, scPoli, drVI, harmonypy, RPCA) for benchmarking |
+| `05_integration_benchmarks.ipynb` | Runs alternative integration methods (scVI, scANVI, scPoli, harmonypy) for benchmarking |
 | `06_integration_evaluation.ipynb` | Scores integration quality (biological conservation + batch correction metrics via scib) |
 
 ---
@@ -99,7 +99,7 @@ Rscript integration/STACAS_integration_ondisk.R
 
 ### Stage 6 — Expert annotation event (Cell Annotation Platform)
 
-The cleaned atlas is uploaded to the **Cell Annotation Platform (CAP)** for collaborative expert annotation. Annotators propose cell-type labels across Myeloid, Lymphoid, and All-cells objects.
+The cleaned atlas is uploaded to the **Cell Annotation Platform (CAP)** for collaborative expert annotation. Experts propose cell-type labels across Myeloid, Lymphoid, and All-cells objects.
 
 | Notebook | What it does |
 |---|---|
@@ -111,7 +111,7 @@ The cleaned atlas is uploaded to the **Cell Annotation Platform (CAP)** for coll
 
 | Notebook | What it does |
 |---|---|
-| `12a_post-annotation-event_cleanup.ipynb` | Distils multi-annotator proposals into consensus labels |
+| `12a_post-annotation-event_cleanup.ipynb` | Distils annotation results into consensus labels |
 | `12b–12e_post-annotation-event_cleanup.ipynb` | Iterative refinement: marker validation, lineage re-integration, final QC |
 | `13_CAP_celltype_metadata.ipynb` | Attaches Cell Ontology terms, marker genes, rationale, and DOIs to every cell type; writes final CAP-ready `.h5ad` objects |
 
@@ -133,7 +133,7 @@ All intermediate paths live under `/work/Branco/HCA_Adipose/`.
 
 ---
 
-## Hash-based reproducibility
+## Hash-based approach
 
 Every processing step is controlled by an explicit parameter dictionary. When a step completes, its parameters are fingerprinted with an MD5 hash and stored in a JSON registry (e.g. `all_runs_qc_parameters_with_hashes.json`). Output directories embed this hash, so different parameter sets coexist safely on disk without overwriting prior runs.
 
@@ -206,9 +206,22 @@ numpy
 tqdm
 ```
 
-**R** (installed at the top of each R script):
-- STACAS, Seurat
-- scDblFinder, scds (run via `source /env/RStudio/autoload_scDblFinder_scds.sh`)
+**R** — five isolated environments managed by [renv](https://rstudio.github.io/renv/), one per pipeline stage.
+Lockfiles with exact package versions are in [`envs/`](envs/README.md).
+
+| Environment | Pipeline stage |
+|---|---|
+| `DropletUtils` | Empty-droplet filtering |
+| `decontX` | Ambient RNA correction |
+| `scDblFinder_scds` | Doublet scoring |
+| `STACAS` | Atlas integration |
+| `Seurat` | Post-integration UMAP generation |
+
+To restore any environment:
+```r
+install.packages("renv")
+renv::restore(project = "envs/<env-name>")
+```
 
 ---
 
