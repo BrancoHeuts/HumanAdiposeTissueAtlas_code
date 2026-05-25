@@ -227,4 +227,4 @@ renv::restore(project = "envs/<env-name>")
 
 ## Contact
 
-For questions about this repository, please open an issue or contact the Branco lab.
+For questions about this repository, please contact the corresponding authors.
